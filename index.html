@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>BiRAGAS — SaaS Prospect Discovery · 3D Intelligence Dashboard</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--cyan:#00f7ff;--mag:#ff00f7;--gold:#ffd60a;--grn:#00ff9d;}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#0a0e27 0%,#1a1f3a 50%,#2d1b69 100%);color:#e6e8f2;overflow-x:hidden;min-height:100vh;}
+#bg{position:fixed;inset:0;z-index:0;}
+#container{position:relative;width:100%;min-height:100vh;z-index:2;}
+header.topbar{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:14px 26px;backdrop-filter:blur(8px);background:rgba(10,14,39,.35);border-bottom:1px solid rgba(255,255,255,.08);}
+.brand{display:flex;flex-direction:column;}
+.brand .co{font-size:.72rem;letter-spacing:3px;color:#ff5d7a;font-weight:700;}
+.brand .ti{font-size:1.05rem;font-weight:700;background:linear-gradient(90deg,var(--cyan),var(--mag));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.brand .sb{font-size:.66rem;color:#8b93b5;letter-spacing:1px;}
+.confidential{font-size:.62rem;color:#8b93b5;border:1px solid rgba(255,255,255,.15);padding:5px 10px;border-radius:20px;letter-spacing:1px;}
+.tab-container{position:relative;z-index:5;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:14px 10px 4px;}
+.tab{background:rgba(0,0,0,.3);padding:7px 16px;border-radius:16px;cursor:pointer;transition:.3s;font-size:.82rem;border:1px solid rgba(255,255,255,.06);}
+.tab:hover{background:rgba(255,255,255,.08);}
+.tab.active{background:linear-gradient(90deg,rgba(0,247,255,.25),rgba(255,0,247,.25));color:#fff;border-color:rgba(0,247,255,.5);box-shadow:0 0 18px rgba(0,247,255,.25);}
+.view-title{text-align:center;margin:10px auto 0;max-width:1400px;padding:0 20px;}
+.view-title h1{font-size:1.5rem;font-weight:700;background:linear-gradient(90deg,var(--cyan),var(--mag));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.view-title p{color:#9aa3c7;font-size:.85rem;margin-top:4px;}
+.dashboard{position:relative;z-index:3;width:94%;max-width:1480px;margin:18px auto 90px;display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:20px;padding:22px;background:rgba(255,255,255,.04);border-radius:22px;backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.09);box-shadow:0 25px 60px rgba(0,0,0,.35);transform:perspective(1600px) rotateX(4deg);transform-style:preserve-3d;}
+.card{background:rgba(255,255,255,.05);border-radius:16px;padding:20px;border:1px solid rgba(255,255,255,.1);transition:transform .45s ease,box-shadow .45s ease;position:relative;overflow:hidden;}
+.card.span2{grid-column:span 2;}
+.card::before{content:'';position:absolute;inset:0;background:linear-gradient(45deg,transparent,rgba(255,255,255,.06),transparent);transform:translateX(-100%);transition:.7s;}
+.card:hover{transform:translateY(-8px) rotateX(4deg);box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 24px rgba(0,247,255,.12);}
+.card:hover::before{transform:translateX(100%);}
+.card h2{color:var(--cyan);margin-bottom:10px;font-size:1.05rem;text-shadow:0 0 10px rgba(0,247,255,.4);display:flex;align-items:center;gap:8px;}
+.card h3{color:var(--mag);margin:12px 0 4px;font-size:.82rem;letter-spacing:.5px;text-transform:uppercase;}
+.card p{font-size:.85rem;color:#c7cde6;line-height:1.5;}
+.metric{font-size:2.3rem;font-weight:800;margin:6px 0;background:linear-gradient(90deg,var(--cyan),var(--mag));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.metric.sm{font-size:1.5rem;}
+.sub{color:#8b93b5;font-size:.74rem;}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;}
+.kpi{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:10px 12px;}
+.kpi .v{font-size:1.25rem;font-weight:800;color:#fff;}
+.kpi .l{font-size:.66rem;color:#9aa3c7;text-transform:uppercase;letter-spacing:.5px;}
+canvas.chart{width:100%!important;height:210px!important;margin-top:8px;}
+canvas.chart.tall{height:300px!important;}
+table.dt{width:100%;border-collapse:collapse;font-size:.74rem;margin-top:6px;}
+table.dt th{text-align:left;color:#9aa3c7;font-weight:600;border-bottom:1px solid rgba(255,255,255,.12);padding:6px 6px;position:sticky;top:0;background:rgba(20,24,48,.9);}
+table.dt td{padding:5px 6px;border-bottom:1px solid rgba(255,255,255,.05);color:#d6dbf0;}
+table.dt td.r,table.dt th.r{text-align:right;}
+.scroll{max-height:300px;overflow-y:auto;}
+.scroll::-webkit-scrollbar{width:7px;}.scroll::-webkit-scrollbar-thumb{background:rgba(0,247,255,.35);border-radius:6px;}
+.pill{display:inline-block;font-size:.62rem;padding:2px 8px;border-radius:10px;background:rgba(0,247,255,.15);color:var(--cyan);border:1px solid rgba(0,247,255,.3);}
+.pill.mag{background:rgba(255,0,247,.15);color:var(--mag);border-color:rgba(255,0,247,.3);}
+.pill.gold{background:rgba(255,214,10,.15);color:var(--gold);border-color:rgba(255,214,10,.3);}
+.pill.grn{background:rgba(0,255,157,.13);color:var(--grn);border-color:rgba(0,255,157,.3);}
+.bar-row{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:.76rem;}
+.bar-row .nm{width:130px;color:#c7cde6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bar-row .track{flex:1;height:14px;background:rgba(255,255,255,.06);border-radius:8px;overflow:hidden;}
+.bar-row .fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--cyan),var(--mag));}
+.bar-row .vl{width:62px;text-align:right;color:#fff;font-weight:600;}
+.controls{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:50;}
+.controls button{background:rgba(10,14,39,.6);border:1px solid rgba(255,255,255,.2);color:#fff;padding:8px 14px;border-radius:20px;cursor:pointer;transition:.3s;font-size:.76rem;backdrop-filter:blur(6px);}
+.controls button:hover{background:rgba(0,247,255,.2);transform:scale(1.05);}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:.7rem;color:#aab2d5;}
+.legend span{display:flex;align-items:center;gap:5px;}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+@media(max-width:760px){.dashboard{grid-template-columns:1fr;transform:none;}.card.span2{grid-column:span 1;}.brand .sb{display:none;}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="container">
+  <header class="topbar">
+    <div class="brand">
+      <span class="co">AYASS BIOSCIENCE LLC</span>
+      <span class="ti">BiRAGAS — SaaS Prospect Discovery</span>
+      <span class="sb">3D Intelligence Dashboard · mayass@ayassbioscience.com</span>
+    </div>
+    <span class="confidential">CONFIDENTIAL</span>
+  </header>
+  <div class="tab-container" id="tabs"></div>
+  <div class="view-title" id="viewTitle"></div>
+  <div class="dashboard" id="dashboard"></div>
+</div>
+<div class="controls">
+  <button id="narrate">🔊 Play Narration</button>
+  <button id="autoNarrate">Auto-Narrate: On</button>
+  <button id="resetView">Reset 3D View</button>
+  <button id="toggleAnimation">Pause Motion</button>
+  <button id="toggleRotate">Auto-Rotate: On</button>
+</div>
+<audio id="narrationAudio" preload="none"></audio>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/controls/OrbitControls.js"></script>
+<script>
+const DATA = {"TAM": 134351400, "total_accts": 291, "categories": [{"cat": "AI drug-discovery biotech (US)", "bundle": "Full platform \u2014 all 24 modules", "nmod": 24, "bprice": 294600, "accts": 26, "rev": 14730000}, {"cat": "AI drug-discovery biotech (international)", "bundle": "Full platform \u2014 all 24 modules", "nmod": 24, "bprice": 294600, "accts": 49, "rev": 22095000}, {"cat": "Pharma \u2014 platform license", "bundle": "Full platform \u2014 all 24 modules", "nmod": 24, "bprice": 294600, "accts": 36, "rev": 67168800}, {"cat": "CRO / preclinical services", "bundle": "T2 Core + T3 Process (all 17)", "nmod": 17, "bprice": 142200, "accts": 24, "rev": 9954000}, {"cat": "Genomics \u00b7 multi-omics \u00b7 diagnostics", "bundle": "T2 Core (10) + FASTQ / harmonization / cohort", "nmod": 13, "bprice": 118200, "accts": 42, "rev": 8037600}, {"cat": "CRISPR / gene editing", "bundle": "T1 perturbation + T3 CRISPR suite", "nmod": 8, "bprice": 77400, "accts": 16, "rev": 1857600}, {"cat": "AI / cloud / platform partners", "bundle": "Channel / co-sell partnership (rev-share, not seat-based)", "nmod": "\u2014", "bprice": "\u2014", "accts": 8, "rev": "channel"}, {"cat": "Academic & AI research centers", "bundle": "Causal + core analysis (8 modules)", "nmod": 8, "bprice": 109200, "accts": 77, "rev": 7589400}, {"cat": "Biobanks / population genomics", "bundle": "GWAS/MR + causal + cohort / FASTQ", "nmod": 6, "bprice": 83400, "accts": 13, "rev": 2919000}], "modules": [{"m": "Causal DAG builder", "tier": "T1 Causal", "mo": 2000, "yr": 24000}, {"m": "GWAS / Mendelian randomization", "tier": "T1 Causal", "mo": 2000, "yr": 24000}, {"m": "In silico perturbation (patient)", "tier": "T1 Causal", "mo": 1900, "yr": 22800}, {"m": "In silico perturbation (population)", "tier": "T1 Causal", "mo": 1900, "yr": 22800}, {"m": "Causal calculus", "tier": "T1 Causal", "mo": 1800, "yr": 21600}, {"m": "SIGNOR causality", "tier": "T1 Causal", "mo": 1600, "yr": 19200}, {"m": "Centrality calculator", "tier": "T1 Causal", "mo": 1500, "yr": 18000}, {"m": "Multi-omics analysis", "tier": "T2 Core", "mo": 1200, "yr": 14400}, {"m": "Total RNA pipeline", "tier": "T2 Core", "mo": 1200, "yr": 14400}, {"m": "Single-cell analysis", "tier": "T2 Core", "mo": 1100, "yr": 13200}, {"m": "Temporal Granger analysis", "tier": "T2 Core", "mo": 1000, "yr": 12000}, {"m": "Gene prioritization", "tier": "T2 Core", "mo": 900, "yr": 10800}, {"m": "Temporal analysis (bulk)", "tier": "T2 Core", "mo": 800, "yr": 9600}, {"m": "Deconvolution", "tier": "T2 Core", "mo": 700, "yr": 8400}, {"m": "Pathway enrichment", "tier": "T2 Core", "mo": 700, "yr": 8400}, {"m": "DEG analysis", "tier": "T2 Core", "mo": 600, "yr": 7200}, {"m": "GSEA pathway enrichment", "tier": "T2 Core", "mo": 600, "yr": 7200}, {"m": "CRISPR Perturb-seq", "tier": "T3 Process", "mo": 600, "yr": 7200}, {"m": "CRISPR screening", "tier": "T3 Process", "mo": 550, "yr": 6600}, {"m": "Perturbation analysis", "tier": "T3 Process", "mo": 500, "yr": 6000}, {"m": "Data harmonization", "tier": "T3 Process", "mo": 450, "yr": 5400}, {"m": "Cohort retrieval", "tier": "T3 Process", "mo": 400, "yr": 4800}, {"m": "CRISPR targeted / amplicon", "tier": "T3 Process", "mo": 350, "yr": 4200}, {"m": "FASTQ processing", "tier": "T3 Process", "mo": 200, "yr": 2400}], "master_n": 291, "by_region": {"US": 104, "non_US": 187}, "by_tier": {"Enterprise": 97, "Platform": 42, "Professional": 102, "Starter": 50}, "top_accounts": [{"name": "Insitro", "region": "US", "cat": "AI drug-discovery biotech (US)", "rev": 2062200, "tier": "Platform"}, {"name": "Isomorphic Labs", "region": "UK", "cat": "AI drug-discovery biotech (international)", "rev": 2062200, "tier": "Platform"}, {"name": "Pfizer", "region": "US", "cat": "Pharma \u2014 platform license", "rev": 2062200, "tier": "Platform"}, {"name": "Roche / Genentech", "region": "CH/US", "cat": "Pharma \u2014 platform license", "rev": 2062200, "tier": "Platform"}, {"name": "Novartis", "region": "CH", "cat": "Pharma \u2014 platform license", "rev": 2062200, "tier": "Platform"}, {"name": "AstraZeneca", "region": "UK", "cat": "Pharma \u2014 platform license", "rev": 2062200, "tier": "Platform"}, {"name": "GSK", "region": "UK", "cat": "Pharma \u2014 platform license", "rev": 2062200, "tier": "Platform"}, {"name": "Merck (MSD)", "region": "US", "cat": "Pharma \u2014 platform license", "rev": 2062200, "tier": "Platform"}, {"name": "Sanofi", "region": "FR", "cat": "Pharma \u2014 platform license", "rev": 2062200, "tier": "Platform"}, {"name": "Bristol Myers Squibb", "region": "US", "cat": "Pharma \u2014 platform license", "rev": 2062200, "tier": "Platform"}, {"name": "Eli Lilly", "region": "US", "cat": "Pharma \u2014 platform license", "rev": 2062200, "tier": "Platform"}, {"name": "Amgen", "region": "US", "cat": "Pharma \u2014 platform license", "rev": 2062200, "tier": "Platform"}, {"name": "Gilead Sciences", "region": "US", "cat": "Pharma \u2014 platform license", "rev": 2062200, "tier": "Platform"}, {"name": "Takeda", "region": "JP", "cat": "Pharma \u2014 platform license", "rev": 2062200, "tier": "Platform"}], "intl_by_country": [["UK", 14], ["Canada", 10], ["Israel", 10], ["Australia", 7], ["China", 7], ["Japan", 6], ["South Korea", 6], ["India", 6], ["France", 6], ["Germany", 5], ["Belgium", 3], ["UAE", 3], ["Switzerland", 3], ["Sweden", 2], ["Netherlands", 2], ["Singapore", 2], ["Spain", 2], ["Denmark", 1], ["Qatar", 1], ["Italy", 1], ["Brazil", 1], ["Finland", 1]], "intl_rev_by_country": [["Israel", 4734000], ["Japan", 3333600], ["UK", 2890800], ["Canada", 2378400], ["South Korea", 2326800], ["Denmark", 2062200], ["Belgium", 1822200], ["Australia", 1648200], ["China", 1638000], ["India", 1438800], ["France", 1136400], ["Sweden", 938400]], "us_contacts": 811, "intl_contacts": 243, "email_status": {"catch-all": 316, "valid": 738}, "priority": [{"name": "Insitro", "region": "US", "rev": 2062200, "mods": "Full platform \u2014 all 24 modules"}, {"name": "Isomorphic Labs", "region": "UK", "rev": 2062200, "mods": "Full platform \u2014 all 24 modules"}, {"name": "Pfizer", "region": "US", "rev": 2062200, "mods": "Full platform \u2014 all 24 modules"}, {"name": "Roche / Genentech", "region": "CH/US", "rev": 2062200, "mods": "Full platform \u2014 all 24 modules"}, {"name": "Novartis", "region": "CH", "rev": 2062200, "mods": "Full platform \u2014 all 24 modules"}, {"name": "AstraZeneca", "region": "UK", "rev": 2062200, "mods": "Full platform \u2014 all 24 modules"}, {"name": "GSK", "region": "UK", "rev": 2062200, "mods": "Full platform \u2014 all 24 modules"}, {"name": "Merck (MSD)", "region": "US", "rev": 2062200, "mods": "Full platform \u2014 all 24 modules"}, {"name": "Sanofi", "region": "FR", "rev": 2062200, "mods": "Full platform \u2014 all 24 modules"}, {"name": "Bristol Myers Squibb", "region": "US", "rev": 2062200, "mods": "Full platform \u2014 all 24 modules"}, {"name": "Eli Lilly", "region": "US", "rev": 2062200, "mods": "Full platform \u2014 all 24 modules"}, {"name": "Amgen", "region": "US", "rev": 2062200, "mods": "Full platform \u2014 all 24 modules"}], "needs_top": [{"name": "Merck (MSD)", "contacts": 12, "rev": 2062200}, {"name": "NIH / NCI", "contacts": 8, "rev": 163800}, {"name": "AbbVie", "contacts": 6, "rev": 2062200}, {"name": "Amgen", "contacts": 6, "rev": 2062200}, {"name": "Astellas", "contacts": 6, "rev": 2062200}, {"name": "AstraZeneca", "contacts": 6, "rev": 2062200}, {"name": "Bayer", "contacts": 6, "rev": 2062200}, {"name": "BioNTech", "contacts": 6, "rev": 2062200}, {"name": "Biogen", "contacts": 6, "rev": 2062200}, {"name": "Boehringer Ingelheim", "contacts": 6, "rev": 2062200}, {"name": "Bristol Myers Squibb", "contacts": 6, "rev": 2062200}, {"name": "Daiichi Sankyo", "contacts": 6, "rev": 2062200}]};
+const C={cyan:'#00f7ff',mag:'#ff00f7',gold:'#ffd60a',grn:'#00ff9d',org:'#ff8a00',pur:'#b66bff',blue:'#4d9bff',pink:'#ff5d8f'};
+const PAL=[C.cyan,C.mag,C.gold,C.grn,C.org,C.pur,C.blue,C.pink,'#7CFFb2','#ffa3d1'];
+const m=x=>'$'+(x/1e6).toFixed(1)+'M';
+const usd=x=>'$'+Math.round(x).toLocaleString();
+function shortCat(s){return (s||'').replace(' — platform license','').replace(' / preclinical services','').replace(' · multi-omics · diagnostics','/genomics').replace(' / gene editing','').replace(' / population genomics','').replace(' / cloud / platform partners','/cloud').replace('AI drug-discovery biotech','AI biotech').replace(' & AI research centers',' research');}
+Chart.defaults.color='#aab2d5';Chart.defaults.font.size=10;Chart.defaults.borderColor='rgba(255,255,255,.08)';
+let charts=[];
+function reg(c){charts.push(c);return c;}
+function clearCharts(){charts.forEach(c=>{try{c.destroy();}catch(e){}});charts=[];}
+const hex2rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;};
+
+/* ---------- VIEWS ---------- */
+const numCats=DATA.categories.filter(c=>typeof c.rev==='number');
+const VIEWS={
+ overview:{label:'Overview',title:'Executive Overview',sub:'A verified, global addressable map for the BiRAGAS module platform',
+  render(){return `
+   <div class="card"><h2>🌐 Prospect Universe</h2><div class="metric">${DATA.master_n}</div><p class="sub">named organizations · 20+ countries</p>
+     <div class="kpis"><div class="kpi"><div class="v">${DATA.by_region.US}</div><div class="l">United States</div></div><div class="kpi"><div class="v">${DATA.by_region.non_US}</div><div class="l">International</div></div></div></div>
+   <div class="card"><h2>💰 Named-Account TAM</h2><div class="metric">${m(DATA.TAM)}</div><p class="sub">module-based potential ARR at list price</p>
+     <div class="kpis"><div class="kpi"><div class="v">$294,600</div><div class="l">Full platform / yr</div></div><div class="kpi"><div class="v">24</div><div class="l">Modules · 3 tiers</div></div></div></div>
+   <div class="card"><h2>📇 Verified Contacts</h2><div class="metric">${(DATA.us_contacts+DATA.intl_contacts).toLocaleString()}</div><p class="sub">decision-makers · emails · phones · LinkedIn</p>
+     <canvas id="ovContacts" class="chart"></canvas></div>
+   <div class="card span2"><h2>📊 Potential Revenue by Buyer Category</h2><canvas id="ovRev" class="chart tall"></canvas></div>
+   <div class="card"><h2>🎯 Tier Mix</h2><canvas id="ovTier" class="chart"></canvas></div>`;},
+  charts(){
+   reg(new Chart(ovContacts,{type:'doughnut',data:{labels:['Valid emails','Catch-all'],datasets:[{data:[DATA.email_status.valid,DATA.email_status['catch-all']],backgroundColor:[hex2rgba(C.grn,.8),hex2rgba(C.org,.7)],borderColor:'rgba(255,255,255,.3)'}]},options:{plugins:{legend:{position:'bottom'}},cutout:'62%'}}));
+   reg(new Chart(ovRev,{type:'bar',data:{labels:numCats.map(c=>shortCat(c.cat)),datasets:[{data:numCats.map(c=>c.rev/1e6),backgroundColor:numCats.map((_,i)=>hex2rgba(PAL[i%PAL.length],.75)),borderColor:numCats.map((_,i)=>PAL[i%PAL.length]),borderWidth:1,borderRadius:6}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'$'+c.parsed.x.toFixed(1)+'M'}}},scales:{x:{title:{display:true,text:'$M / year'}}}}}));
+   const t=DATA.by_tier;reg(new Chart(ovTier,{type:'polarArea',data:{labels:['Platform','Enterprise','Professional','Starter'],datasets:[{data:[t.Platform,t.Enterprise,t.Professional,t.Starter],backgroundColor:[hex2rgba(C.cyan,.6),hex2rgba(C.mag,.6),hex2rgba(C.gold,.55),hex2rgba(C.grn,.5)]}]},options:{plugins:{legend:{position:'bottom'}}}}));
+  }},
+ market:{label:'Market & TAM',title:'Market & Revenue Potential',sub:'Where the $134M addressable revenue concentrates',
+  render(){let rows=numCats.slice().sort((a,b)=>b.rev-a.rev).map(c=>`<tr><td>${shortCat(c.cat)}</td><td class="r">${c.accts}</td><td class="r">${usd(c.bprice)}</td><td class="r">${m(c.rev)}</td></tr>`).join('');
+   return `
+   <div class="card span2"><h2>💹 TAM Composition</h2><canvas id="mkComp" class="chart tall"></canvas></div>
+   <div class="card"><h2>🥇 Concentration</h2><h3>Top lever</h3><div class="metric sm">Pharma</div><p class="sub">largest single category by revenue</p>
+     <div class="kpis"><div class="kpi"><div class="v">${m(DATA.TAM)}</div><div class="l">Total TAM</div></div><div class="kpi"><div class="v">${DATA.total_accts||DATA.master_n}</div><div class="l">Accounts</div></div></div></div>
+   <div class="card span2"><h2>📋 Category Breakdown</h2><div class="scroll"><table class="dt"><thead><tr><th>Category</th><th class="r">Accts</th><th class="r">Bundle/yr</th><th class="r">Potential</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+   <div class="card"><h2>🧩 Bundles</h2><p class="sub">Each category buys the modules it needs:</p>
+     <p style="margin-top:8px"><span class="pill">Full platform</span> AI biotech · Pharma — 24 modules</p>
+     <p style="margin-top:6px"><span class="pill mag">T2+T3</span> CROs — 17 modules</p>
+     <p style="margin-top:6px"><span class="pill gold">Causal+core</span> Academia — 8 modules</p>
+     <p style="margin-top:6px"><span class="pill grn">GWAS/MR+cohort</span> Biobanks — 6 modules</p></div>`;},
+  charts(){
+   const sorted=numCats.slice().sort((a,b)=>b.rev-a.rev);
+   reg(new Chart(mkComp,{type:'doughnut',data:{labels:sorted.map(c=>shortCat(c.cat)),datasets:[{data:sorted.map(c=>c.rev),backgroundColor:sorted.map((_,i)=>hex2rgba(PAL[i%PAL.length],.78)),borderColor:'rgba(10,14,39,.7)',borderWidth:2}]},options:{plugins:{legend:{position:'right'},tooltip:{callbacks:{label:c=>c.label+': '+m(c.parsed)}}},cutout:'55%'}}));
+  }},
+ modules:{label:'Module Pricebook',title:'BiRAGAS 24-Module Price Book',sub:'Three tiers · $200–$2,000 / module / month · full platform $294,600/yr',
+  render(){const rows=DATA.modules.map(x=>`<tr><td>${x.m}</td><td><span class="pill ${x.tier.includes('T1')?'':x.tier.includes('T2')?'mag':'gold'}">${x.tier}</span></td><td class="r">${usd(x.mo)}</td><td class="r">${usd(x.yr)}</td></tr>`).join('');
+   return `
+   <div class="card span2"><h2>🧬 Module Catalog & Pricing</h2><div class="scroll"><table class="dt"><thead><tr><th>Module</th><th>Tier</th><th class="r">/mo</th><th class="r">/yr</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+   <div class="card"><h2>📈 Annual Price by Module</h2><canvas id="mdPrice" class="chart tall"></canvas></div>
+   <div class="card"><h2>🏷️ Tier Anchors</h2>
+     <h3>T1 Causal — differentiator</h3><p class="sub">$1,500–$2,000/mo · DAG, GWAS/MR, in-silico perturbation</p>
+     <h3>T2 Core — workhorse</h3><p class="sub">$600–$1,200/mo · multi-omics, single-cell, DEG, GSEA</p>
+     <h3>T3 Process — volume</h3><p class="sub">$200–$600/mo · CRISPR, harmonization, FASTQ</p>
+     <div class="metric sm" style="margin-top:10px">$294,600</div><p class="sub">all 24 modules / year</p></div>`;},
+  charts(){const tcol=t=>t.includes('T1')?C.cyan:t.includes('T2')?C.mag:C.gold;
+   reg(new Chart(mdPrice,{type:'bar',data:{labels:DATA.modules.map(x=>x.m.length>22?x.m.slice(0,21)+'…':x.m),datasets:[{data:DATA.modules.map(x=>x.yr),backgroundColor:DATA.modules.map(x=>hex2rgba(tcol(x.tier),.75)),borderColor:DATA.modules.map(x=>tcol(x.tier)),borderWidth:1,borderRadius:4}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>usd(c.parsed.x)+'/yr'}}},scales:{x:{title:{display:true,text:'$ / year'}}}}}));
+  }},
+ geography:{label:'Geography',title:'Global Coverage',sub:'104 US + 187 international across 20+ countries',
+  render(){const rows=DATA.intl_by_country.map((c,i)=>`<tr><td><span class="dot" style="background:${PAL[i%PAL.length]}"></span> ${c[0]}</td><td class="r">${c[1]}</td></tr>`).join('');
+   return `
+   <div class="card"><h2>🌎 US vs International</h2><canvas id="geoSplit" class="chart"></canvas>
+     <div class="kpis"><div class="kpi"><div class="v">${DATA.by_region.US}</div><div class="l">US accounts</div></div><div class="kpi"><div class="v">${DATA.by_region.non_US}</div><div class="l">International</div></div></div></div>
+   <div class="card span2"><h2>🗺️ International Accounts by Country</h2><canvas id="geoCountry" class="chart tall"></canvas></div>
+   <div class="card"><h2>📍 Country Index</h2><div class="scroll"><table class="dt"><thead><tr><th>Country</th><th class="r">Accts</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+   <div class="card span2"><h2>💵 International Revenue Potential by Country</h2><canvas id="geoRev" class="chart"></canvas></div>`;},
+  charts(){
+   reg(new Chart(geoSplit,{type:'doughnut',data:{labels:['US','International'],datasets:[{data:[DATA.by_region.US,DATA.by_region.non_US],backgroundColor:[hex2rgba(C.cyan,.8),hex2rgba(C.mag,.8)],borderColor:'rgba(255,255,255,.3)'}]},options:{plugins:{legend:{position:'bottom'}},cutout:'62%'}}));
+   reg(new Chart(geoCountry,{type:'bar',data:{labels:DATA.intl_by_country.map(c=>c[0]),datasets:[{data:DATA.intl_by_country.map(c=>c[1]),backgroundColor:DATA.intl_by_country.map((_,i)=>hex2rgba(PAL[i%PAL.length],.78)),borderColor:DATA.intl_by_country.map((_,i)=>PAL[i%PAL.length]),borderWidth:1,borderRadius:5}]},options:{plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'accounts'}}}}}));
+   reg(new Chart(geoRev,{type:'bar',data:{labels:DATA.intl_rev_by_country.map(c=>c[0]),datasets:[{data:DATA.intl_rev_by_country.map(c=>c[1]/1e6),backgroundColor:hex2rgba(C.gold,.7),borderColor:C.gold,borderWidth:1,borderRadius:5}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'$'+c.parsed.y.toFixed(1)+'M'}}},scales:{y:{title:{display:true,text:'$M / yr'}}}}}));
+  }},
+ accounts:{label:'Top Accounts',title:'Highest-Value Accounts',sub:'Ranked by module-based revenue potential',
+  render(){const rows=DATA.top_accounts.map((a,i)=>`<tr><td>${i+1}</td><td>${a.name}</td><td>${a.region}</td><td><span class="pill ${a.tier==='Platform'?'':'mag'}">${a.tier}</span></td><td class="r">${usd(a.rev)}</td></tr>`).join('');
+   return `
+   <div class="card span2"><h2>🏆 Top Accounts by Potential ARR</h2><canvas id="acTop" class="chart tall"></canvas></div>
+   <div class="card span2"><h2>📋 Ranked Detail</h2><div class="scroll"><table class="dt"><thead><tr><th>#</th><th>Organization</th><th>Region</th><th>Tier</th><th class="r">Potential/yr</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;},
+  charts(){const t=DATA.top_accounts.slice().reverse();
+   reg(new Chart(acTop,{type:'bar',data:{labels:t.map(a=>a.name),datasets:[{data:t.map(a=>a.rev/1e6),backgroundColor:t.map(a=>hex2rgba(a.tier==='Platform'?C.cyan:C.mag,.78)),borderColor:t.map(a=>a.tier==='Platform'?C.cyan:C.mag),borderWidth:1,borderRadius:5}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'$'+c.parsed.x.toFixed(2)+'M'}}},scales:{x:{title:{display:true,text:'$M / year'}}}}}));
+  }},
+ contacts:{label:'Contacts',title:'Verified Decision-Makers',sub:'1,054 executives — emails, phones & LinkedIn from a licensed B2B provider',
+  render(){const rows=DATA.needs_top.map(n=>`<tr><td>${n.name}</td><td class="r">${n.contacts}</td><td class="r">${n.rev?usd(n.rev):'—'}</td></tr>`).join('');
+   return `
+   <div class="card"><h2>📇 Contact Base</h2><div class="metric">${(DATA.us_contacts+DATA.intl_contacts).toLocaleString()}</div><p class="sub">verified decision-makers</p>
+     <div class="kpis"><div class="kpi"><div class="v">${DATA.us_contacts}</div><div class="l">US</div></div><div class="kpi"><div class="v">${DATA.intl_contacts}</div><div class="l">International</div></div></div></div>
+   <div class="card"><h2>✅ Email Deliverability</h2><canvas id="coStatus" class="chart"></canvas><p class="sub" style="margin-top:6px">Send to <b style="color:var(--grn)">valid</b> first; treat catch-all as probable.</p></div>
+   <div class="card"><h2>🧭 Who to Target</h2><h3>AI biotech</h3><p class="sub">CSO · VP Comp Bio · Head of Target Discovery</p><h3>Pharma</h3><p class="sub">Head of Computational/Digital Drug Discovery · BD&L</p><h3>Academia</h3><p class="sub">Bioinformatics / Genomics Core Directors · PIs</p></div>
+   <div class="card span2"><h2>👥 Most Contact-Rich Accounts</h2><div class="scroll"><table class="dt"><thead><tr><th>Company</th><th class="r">Contacts</th><th class="r">Potential/yr</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;},
+  charts(){
+   reg(new Chart(coStatus,{type:'doughnut',data:{labels:['Valid','Catch-all'],datasets:[{data:[DATA.email_status.valid,DATA.email_status['catch-all']],backgroundColor:[hex2rgba(C.grn,.8),hex2rgba(C.org,.7)],borderColor:'rgba(255,255,255,.3)'}]},options:{plugins:{legend:{position:'bottom'}},cutout:'60%'}}));
+  }},
+ outreach:{label:'Priority Outreach',title:'Priority Outreach Plan',sub:'Founder/exec targets ranked by revenue potential',
+  render(){const rows=DATA.priority.map((p,i)=>`<tr><td>${i+1}</td><td>${p.name}</td><td>${p.region}</td><td>${(p.mods||'').replace('Full platform — all 24 modules','Full platform')}</td><td class="r">${usd(p.rev)}</td></tr>`).join('');
+   return `
+   <div class="card span2"><h2>🚀 Priority Targets</h2><canvas id="prTop" class="chart tall"></canvas></div>
+   <div class="card"><h2>📞 Engagement Motion</h2><h3>Pharma & flagship biotech</h3><p class="sub">Founder-led; platform license + co-dev/CDx halo</p><h3>CRO & genomics</h3><p class="sub">Co-sell analysis layer; resell to sponsors</p><h3>Academia & biobanks</h3><p class="sub">Program pricing; GWAS/MR + cohort partnerships</p></div>
+   <div class="card span2"><h2>📋 Target List</h2><div class="scroll"><table class="dt"><thead><tr><th>#</th><th>Organization</th><th>Region</th><th>Modules</th><th class="r">Potential/yr</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;},
+  charts(){const t=DATA.priority.slice().reverse();
+   reg(new Chart(prTop,{type:'bar',data:{labels:t.map(p=>p.name),datasets:[{data:t.map(p=>p.rev/1e6),backgroundColor:t.map((_,i)=>hex2rgba(PAL[i%PAL.length],.78)),borderColor:t.map((_,i)=>PAL[i%PAL.length]),borderWidth:1,borderRadius:5}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'$'+c.parsed.x.toFixed(2)+'M'}}},scales:{x:{title:{display:true,text:'$M / year'}}}}}));
+  }},
+};
+
+/* ---------- tab + render ---------- */
+const order=['overview','market','modules','geography','accounts','contacts','outreach'];
+const tabsEl=document.getElementById('tabs');
+order.forEach((k,i)=>{const d=document.createElement('div');d.className='tab'+(i===0?' active':'');d.textContent=VIEWS[k].label;d.dataset.k=k;tabsEl.appendChild(d);});
+function show(k){
+ clearCharts();
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.k===k));
+ const v=VIEWS[k];
+ document.getElementById('viewTitle').innerHTML=`<h1>${v.title}</h1><p>${v.sub}</p>`;
+ document.getElementById('dashboard').innerHTML=v.render();
+ requestAnimationFrame(()=>v.charts());
+}
+/* ---------- per-tab audio narration ---------- */
+const audio=document.getElementById('narrationAudio');
+const narrateBtn=document.getElementById('narrate');
+const autoBtn=document.getElementById('autoNarrate');
+let autoNarrate=true, currentK='overview';
+function loadNarration(k,autoplay){
+ audio.src='audio/'+k+'.mp3';
+ narrateBtn.textContent='🔊 Play Narration';
+ if(autoplay && autoNarrate){ audio.play().then(()=>{narrateBtn.textContent='⏸ Pause Narration';}).catch(()=>{}); }
+}
+narrateBtn.onclick=()=>{ if(audio.paused){ audio.play().then(()=>narrateBtn.textContent='⏸ Pause Narration').catch(()=>{}); } else { audio.pause(); narrateBtn.textContent='🔊 Play Narration'; } };
+audio.addEventListener('ended',()=>narrateBtn.textContent='🔊 Play Narration');
+audio.addEventListener('play',()=>narrateBtn.textContent='⏸ Pause Narration');
+audio.addEventListener('pause',()=>{if(!audio.ended)narrateBtn.textContent='🔊 Play Narration';});
+autoBtn.onclick=function(){autoNarrate=!autoNarrate;this.textContent='Auto-Narrate: '+(autoNarrate?'On':'Off');if(!autoNarrate){audio.pause();}};
+
+tabsEl.addEventListener('click',e=>{const t=e.target.closest('.tab');if(t){show(t.dataset.k);currentK=t.dataset.k;audio.pause();loadNarration(t.dataset.k,true);}});
+show('overview');
+loadNarration('overview',false); // armed; first play on user gesture (browser autoplay policy)
+
+/* ---------- Three.js background ---------- */
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.1,1000);
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('bg'),alpha:true,antialias:true});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+scene.add(new THREE.AmbientLight(0x404060,0.6));
+const dl=new THREE.DirectionalLight(0xffffff,0.7);dl.position.set(1,1,1);scene.add(dl);
+const pl=new THREE.PointLight(0x00f7ff,1,100);pl.position.set(0,0,6);scene.add(pl);
+const pl2=new THREE.PointLight(0xff00f7,0.8,100);pl2.position.set(-6,3,2);scene.add(pl2);
+// particles
+const pg=new THREE.BufferGeometry();const N=1400;const pos=new Float32Array(N*3);
+for(let i=0;i<N*3;i++)pos[i]=(Math.random()-0.5)*16;
+pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+const pm=new THREE.PointsMaterial({size:0.03,color:0x00f7ff,transparent:true,opacity:0.75});
+const particles=new THREE.Points(pg,pm);scene.add(particles);
+// torus
+const torus=new THREE.Mesh(new THREE.TorusGeometry(1.6,0.35,16,120),new THREE.MeshPhongMaterial({color:0x00f7ff,transparent:true,opacity:0.5,shininess:120,wireframe:true}));
+torus.position.set(3.4,-1.2,-3);scene.add(torus);
+// icosahedron
+const ico=new THREE.Mesh(new THREE.IcosahedronGeometry(1.1,1),new THREE.MeshPhongMaterial({color:0xff00f7,transparent:true,opacity:0.35,wireframe:true}));
+ico.position.set(-4,1.4,-3);scene.add(ico);
+// dna-ish helix
+const helix=new THREE.Group();
+for(let i=0;i<60;i++){const a=i*0.4,y=i*0.12-3.5;const s=new THREE.Mesh(new THREE.SphereGeometry(0.05,8,8),new THREE.MeshBasicMaterial({color:i%2?0x00f7ff:0xff00f7}));s.position.set(Math.cos(a)*0.8-0.2,y,Math.sin(a)*0.8-5);helix.add(s);}
+scene.add(helix);
+camera.position.z=6;
+const controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=0.05;controls.enablePan=false;controls.minDistance=3;controls.maxDistance=12;controls.autoRotate=true;controls.autoRotateSpeed=0.6;
+let paused=false,t=0;
+function animate(){requestAnimationFrame(animate);if(!paused){t+=0.01;torus.rotation.x=t;torus.rotation.y=t*1.3;ico.rotation.y=-t*0.8;ico.rotation.x=t*0.5;particles.rotation.y=t*0.25;helix.rotation.y=t*0.6;pl.intensity=1+Math.sin(t*2)*0.3;}controls.update();renderer.render(scene,camera);}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+document.getElementById('resetView').onclick=()=>{camera.position.set(0,0,6);controls.reset();};
+document.getElementById('toggleAnimation').onclick=function(){paused=!paused;this.textContent=paused?'Resume Motion':'Pause Motion';};
+document.getElementById('toggleRotate').onclick=function(){controls.autoRotate=!controls.autoRotate;this.textContent='Auto-Rotate: '+(controls.autoRotate?'On':'Off');};
+</script>
+</body>
+</html>
